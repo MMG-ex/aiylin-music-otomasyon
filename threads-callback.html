@@ -41,14 +41,14 @@
   <main>
     <h1>Aiylin Music</h1>
     <p id="status">Threads bağlantısı yerel panele aktarılıyor…</p>
-    <a id="manual" href="http://127.0.0.1:8765/threads/callback/" hidden>
+    <a id="manual" href="http://127.0.0.1:8775/threads/callback/" hidden>
       Panele dön
     </a>
   </main>
 
   <script>
     (() => {
-      const localCallback = "http://127.0.0.1:8765/threads/callback/";
+      const localCallback = "http://127.0.0.1:8775/threads/callback/";
       const destination = localCallback + window.location.search;
       const manual = document.getElementById("manual");
       const status = document.getElementById("status");
