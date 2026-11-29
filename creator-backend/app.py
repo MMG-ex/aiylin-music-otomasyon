@@ -5,13 +5,12 @@ from flask import Flask, session, redirect, request, jsonify, abort
 from threading import Lock
 
 app = Flask(__name__)
-app.secret_key = os.environ["SESSION_SECRET"]
+app.secret_key = os.environ.get("SESSION_SECRET") or secrets.token_hex(32)
 app.config.update(SESSION_COOKIE_SECURE=True, SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
-KEY = os.environ["TIKTOK_CLIENT_KEY"]
-SECRET = os.environ["TIKTOK_CLIENT_SECRET"]
-URI = os.environ["TIKTOK_REDIRECT_URI"]
-if urlsplit(URI).scheme != "https" or urlsplit(URI).path != "/oauth/callback":
-    raise RuntimeError("HTTPS callback required")
+KEY = os.environ.get("TIKTOK_CLIENT_KEY","")
+SECRET = os.environ.get("TIKTOK_CLIENT_SECRET","")
+URI = os.environ.get("TIKTOK_REDIRECT_URI","")
+READY = bool(KEY and SECRET and os.environ.get("SESSION_SECRET") and urlsplit(URI).scheme == "https" and urlsplit(URI).path == "/oauth/callback")
 SCOPES = "user.info.basic,video.upload,video.publish"
 TOKENS = {}
 LOCK = Lock()
@@ -26,7 +25,7 @@ def headers(response):
 
 @app.get("/health")
 def health():
-    return {"status":"ok"}
+    return {"status":"ok","oauth_configured":READY}
 
 @app.get("/")
 def home():
@@ -34,6 +33,7 @@ def home():
 
 @app.get("/oauth/start")
 def start():
+    if not READY: abort(503,"OAuth not configured")
     state = secrets.token_urlsafe(32)
     session["state"] = state
     session["issued"] = time.time()
@@ -41,6 +41,7 @@ def start():
 
 @app.get("/oauth/callback")
 def callback():
+    if not READY: abort(503,"OAuth not configured")
     state = session.pop("state", "")
     issued = session.pop("issued", 0)
     if not state or not secrets.compare_digest(state,request.args.get("state","")) or time.time()-issued>600:
