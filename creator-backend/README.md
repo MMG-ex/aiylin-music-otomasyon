@@ -1,0 +1,2 @@
+# OAuth Sandbox prototype
+Set SESSION_SECRET (random >=32 bytes), TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET, TIKTOK_REDIRECT_URI in private host environment. Start with gunicorn --workers 1 --threads 4 --bind 0.0.0.0:$PORT app:app. Single-process ephemeral sessions only; no publishing, refresh or production readiness. Do not log callback query strings. HTTPS hosting required. Never commit credentials.
